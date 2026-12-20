@@ -19,3 +19,9 @@ The \`/mcp\` endpoint exposes analysis, regression listing, evidence export and 
 Run \`npm ci\`, \`npm test\` and \`npm run build:pages\`. Deploy the \`pages\` directory using Cloudflare Pages advanced mode. Never commit secrets.
 
 MIT licensed.
+
+## Local CI gate
+
+Run \`node cli.mjs baseline.har candidate.har evidence.zip\` after installing dependencies. The command prints the report, creates a new ZIP without overwriting an existing file, and exits with 2 when review is required. Input errors exit with 1. A passing gate exits with 0.
+
+Resolve a known endpoint to its report ID locally with \`node cli.mjs id GET 'https://example.com/path'\`. The MCP server also exposes \`fingerprint_endpoint\`. Query strings are ignored.

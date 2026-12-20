@@ -53,3 +53,8 @@ export async function pack(input,limit=6){
  const summary='# HAR release review\n\nGate: '+report.gate+'\n\nEndpoints: '+report.rows.length+'\n\n'+report.limitations.map(x=>'- '+x).join('\n');
  return {report,zipBase64:to64(zipSync({'report.json':strToU8(JSON.stringify(report,null,2)),'findings.csv':strToU8(csv),'summary.md':strToU8(summary)}))};
 }
+export async function endpointId(method,url){
+ const key=canonical({request:{method,url}});
+ if(!key)throw Error('Provide an HTTP URL and supported method');
+ return fingerprint(JSON.stringify(key));
+}

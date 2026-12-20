@@ -3,7 +3,7 @@ import {declareDiscoveryExtension} from '@x402/extensions/bazaar';
 import {HTTPFacilitatorClient} from '@x402/core/server';
 import {paymentMiddleware,x402ResourceServer} from '@x402/hono';
 import {ExactEvmScheme} from '@x402/evm/exact/server';
-import {pack,analyze} from './core.mjs';
+import {pack,analyze,endpointId} from './core.mjs';
 const wallet='0x8CDcbCAC0453b1e94aFf0DDB552d409fea6b7F9F';
 const json=(v,status=200)=>Response.json(v,{status,headers:{'cache-control':'no-store'}});
 const str={type:'string'},obj=(properties,required=[])=>({type:'object',properties,required});
@@ -11,6 +11,7 @@ const har=obj({log:{type:'object'}},['log']);
 const spec=obj({baseline:{type:'array',items:har},candidate:{type:'array',items:har},thresholds:{type:'object'}},['baseline','candidate']);
 const tools=[
  ['analyze_release','Analyze baseline and candidate HAR captures.',spec],
+ ['fingerprint_endpoint','Compute the report ID for a known method and URL.',obj({method:str,url:str},['method','url'])],
  ['list_regressions','List timing and error regressions from a pair of captures.',spec],
  ['export_evidence','Export one baseline and one candidate as a report ZIP.',spec],
  ['payment_options','Describe paid batch and payment options.',obj({})]
@@ -26,10 +27,10 @@ function mcp(m,origin){
  if(!m||m.jsonrpc!=='2.0'||typeof m.method!=='string')return json({jsonrpc:'2.0',id:m?.id??null,error:{code:-32600,message:'Invalid request'}});
  if(m.id===undefined)return new Response(null,{status:202});
  const reply=result=>json({jsonrpc:'2.0',id:m.id,result});
- if(m.method==='initialize')return reply({protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'har-release-gate',version:'1.0.0'}});
+ if(m.method==='initialize')return reply({protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'har-release-gate',version:'1.0.1'}});
  if(m.method==='ping')return reply({});
  if(m.method==='tools/list')return reply({tools});
- if(m.method==='tools/call')return (async()=>{try{const n=m.params?.name,a=m.params?.arguments??{};let v;if(n==='payment_options')v=options(origin);else if(n==='analyze_release')v=await analyze(a,2);else if(n==='list_regressions'){const r=await analyze(a,2);v={gate:r.gate,findings:r.rows.filter(x=>['slower','error-increase','missing'].includes(x.state))}}else if(n==='export_evidence')v=await pack(a,2);else throw Error('Unknown tool');return reply({content:[{type:'text',text:JSON.stringify(v)}]})}catch(e){return reply({isError:true,content:[{type:'text',text:e.message}]})}})();
+ if(m.method==='tools/call')return (async()=>{try{const n=m.params?.name,a=m.params?.arguments??{};let v;if(n==='payment_options')v=options(origin);else if(n==='analyze_release')v=await analyze(a,2);else if(n==='fingerprint_endpoint')v={id:await endpointId(a.method,a.url)};else if(n==='list_regressions'){const r=await analyze(a,2);v={gate:r.gate,findings:r.rows.filter(x=>['slower','error-increase','missing'].includes(x.state))}}else if(n==='export_evidence')v=await pack(a,2);else throw Error('Unknown tool');return reply({content:[{type:'text',text:JSON.stringify(v)}]})}catch(e){return reply({isError:true,content:[{type:'text',text:e.message}]})}})();
  return json({jsonrpc:'2.0',id:m.id,error:{code:-32601,message:'Method not found'}});
 }
 async function body(req){const reader=req.body?.getReader();if(!reader)throw Error('Body required');let n=0,parts=[];while(true){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>6291456){await reader.cancel();throw Error('Body exceeds 6 MiB')}parts.push(value)}const b=new Uint8Array(n);let i=0;for(const p of parts){b.set(p,i);i+=p.length}return JSON.parse(new TextDecoder().decode(b))}

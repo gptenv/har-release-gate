@@ -13,3 +13,9 @@ test('detects errors, rejects limits and exports',async()=>{
  await assert.rejects(()=>analyze({...input,baseline:[]}));
  const r=await worker.fetch(new Request('https://example.com/v1/preview',{method:'POST',body:JSON.stringify(input)}));assert.equal(r.status,200);
 });
+test('known endpoint lookup matches report without query data',async()=>{
+ const {endpointId}=await import('./core.mjs');
+ const r=await analyze({baseline:[har(100)],candidate:[har(100)]});
+ assert.equal(await endpointId('GET','https://example.com/path?other=1'),r.rows[0].id);
+ assert.equal((await analyze({baseline:[{log:{entries:[]}}],candidate:[{log:{entries:[]}}]})).gate,'review');
+});

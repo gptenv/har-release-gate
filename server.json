@@ -3,7 +3,7 @@
   "name": "io.github.gptenv/har-release-gate",
   "title": "HAR Release Gate",
   "description": "Compare HAR captures and export release evidence.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "repository": {"url":"https://github.com/gptenv/har-release-gate","source":"github"},
   "remotes": [{"type":"streamable-http","url":"https://har-release-gate.pages.dev/mcp"}]
 }
