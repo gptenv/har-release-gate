@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "har-release-gate",
+  "version": "1.0.0",
+  "description": "Compare HAR release captures.",
+  "author": {
+    "name": "gptenv"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/gptenv/har-release-gate",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "HAR Release Gate",
+        "shortDescription": "Compare HAR captures",
+        "longDescription": "Compare network captures and export release evidence.",
+        "developerName": "gptenv",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "Compare these HAR captures.",
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg"
+      }
+    }
+  }
+}
